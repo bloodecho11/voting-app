@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVote | Online Voting System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #64748b;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Login Container */
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        h2 { font-weight: 700; font-size: 1.8rem; margin-bottom: 0.5rem; }
+        p.subtitle { color: var(--text-dim); font-size: 0.9rem; }
+
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-dim); }
+        
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2); }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-primary:disabled { background: var(--secondary); cursor: not-allowed; transform: none; }
+
+        /* Dashboard Styles */
+        .dashboard {
+            width: 95%;
+            max-width: 1100px;
+            margin: 2rem auto;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .avatar { width: 40px; height: 40px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
+        .logout-btn { background: transparent; color: var(--text-dim); border: 1px solid var(--glass-border); padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+        .logout-btn:hover { background: rgba(239, 68, 68, 0.1); color: var(--error); border-color: var(--error); }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 850px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .section-title { margin-bottom: 1.5rem; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+
+        /* Candidate Cards */
+        .candidate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: var(--primary); background: rgba(255, 255, 255, 0.08); }
+
+        .candidate-info h3 { margin-bottom: 0.5rem; font-size: 1.25rem; }
+        .vote-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Results Sidebar */
+        .results-panel {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 1.5rem;
+            height: fit-content;
+        }
+
+        .result-item { margin-bottom: 1.2rem; }
+        .result-info { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+
+        .voted-msg {
+            color: var(--success);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN PAGE -->
+    <div id="login-page" class="auth-container">
+        <div class="header-section">
+            <div class="logo-icon">🗳️</div>
+            <h2>SecureVote</h2>
+            <p class="subtitle">Enter your credentials to continue</p>
+        </div>
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Enter any name...">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" onclick="handleLogin()">Login to Dashboard</button>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboard" class="dashboard hidden">
+        <nav class="nav">
+            <div class="user-info">
+                <div class="avatar" id="user-initial">U</div>
+                <div>
+                    <p style="font-size: 0.8rem; color: var(--text-dim);">Welcome back,</p>
+                    <p style="font-weight: 600;" id="display-name">Voter</p>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()">Logout</button>
+        </nav>
+
+        <div class="main-grid">
+            <!-- Voting Area -->
+            <div class="voting-section">
+                <h2 class="section-title"><span>🎭</span> Active Candidates</h2>
+                <div class="candidate-grid" id="candidate-list">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- Results Area -->
+            <div class="results-section">
+                <h2 class="section-title"><span>📊</span> Live Results</h2>
+                <div class="results-panel">
+                    <div id="results-list">
+                        <!-- Results injected by JS -->
+                    </div>
+                    <p id="total-votes-label" style="margin-top: 1.5rem; text-align: center; font-size: 0.85rem; color: var(--text-dim);">
+                        Total Votes Cast: 0
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let currentUser = null;
+        let hasVoted = false;
+        
+        // Initial Candidate Data
+        let candidates = [
+            { id: 1, name: "Rahul gandhi", icon: "👨‍💼", votes: 260 },
+            { id: 2, name: "Narendra modi", icon: "👩‍🔬", votes: 189 },
+            { id: 3, name: "yogi adityanath", icon: "👨‍🎨", votes: 89 },
+            { id: 4, name: "Eknath shinde", icon: "👩‍💻", votes: 108 }
+        ];
+
+        // --- Functions ---
+
+        function handleLogin() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            if (user.trim() === "" || pass.trim() === "") {
+                alert("Please enter both username and password");
+                return;
+            }
+
+            currentUser = user;
+            document.getElementById('display-name').innerText = user;
+            document.getElementById('user-initial').innerText = user.charAt(0).toUpperCase();
+            
+            // Switch screens
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            renderUI();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            hasVoted = false; // Reset voting status for demo purposes
+            document.getElementById('username').value = "";
+            document.getElementById('password').value = "";
+            document.getElementById('login-page').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function castVote(candidateId) {
+            if (hasVoted) return;
+
+            // Update data
+            const candidate = candidates.find(c => c.id === candidateId);
+            if (candidate) {
+                candidate.votes++;
+                hasVoted = true;
+                renderUI();
+            }
+        }
+
+        function renderUI() {
+            renderCandidates();
+            renderResults();
+        }
+
+        function renderCandidates() {
+            const list = document.getElementById('candidate-list');
+            list.innerHTML = "";
+
+            candidates.forEach(c => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="candidate-info">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">${c.icon}</div>
+                        <h3>${c.name}</h3>
+                        <span class="vote-badge">${c.votes} Votes received</span>
+                    </div>
+                    ${hasVoted 
+                        ? `<div class="voted-msg"><span>✅</span> You already voted</div>`
+                        : `<button class="btn btn-primary" onclick="castVote(${c.id})">Vote for ${c.name.split(' ')[0]}</button>`
+                    }
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function renderResults() {
+            const resultsList = document.getElementById('results-list');
+            const totalVotes = candidates.reduce((sum, c) => sum + c.votes, 0);
+            document.getElementById('total-votes-label').innerText = `Total Votes Cast: ${totalVotes}`;
+            
+            resultsList.innerHTML = "";
+
+            candidates.forEach(c => {
+                const percentage = totalVotes === 0 ? 0 : Math.round((c.votes / totalVotes) * 100);
+                
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                item.innerHTML = `
+                    <div class="result-info">
+                        <span>${c.name}</span>
+                        <span>${percentage}%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percentage}%"></div>
+                    </div>
+                `;
+                resultsList.appendChild(item);
+            });
+        }
+
+        // Initialize display on load
+        window.onload = () => {
+            // No action needed as login is first
+        };
+    </script>
+</body>
+</html>
